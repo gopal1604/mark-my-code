@@ -1,0 +1,117 @@
+:root { color-scheme: light dark; }
+.vscode-light, .vscode-high-contrast-light { color-scheme: light; }
+.vscode-dark, .vscode-high-contrast:not(.vscode-high-contrast-light) { color-scheme: dark; }
+body {
+  margin: 0;
+  padding: 0;
+  color: var(--vscode-sideBar-foreground, var(--vscode-foreground));
+  background: var(--vscode-sideBar-background);
+  font: var(--vscode-font-size) var(--vscode-font-family);
+}
+[hidden] { display: none !important; }
+button, input, select, textarea { box-sizing: border-box; font: inherit; }
+button, input, select, textarea { border: 1px solid var(--vscode-input-border, transparent); border-radius: 3px; }
+input:not([type='radio']), select, textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 5px 7px;
+  background: var(--vscode-input-background);
+  color: var(--vscode-input-foreground);
+}
+textarea { resize: vertical; line-height: 1.5; }
+input::placeholder, textarea::placeholder { color: var(--vscode-input-placeholderForeground); }
+button {
+  cursor: pointer;
+  padding: 4px 8px;
+  background: var(--vscode-button-secondaryBackground);
+  color: var(--vscode-button-secondaryForeground);
+}
+button:hover { background: var(--vscode-button-secondaryHoverBackground); }
+button:disabled { cursor: default; opacity: .55; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, .swatch:has(input:focus-visible) {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 1px;
+}
+button.primary { background: var(--vscode-button-background); color: var(--vscode-button-foreground); }
+button.primary:hover { background: var(--vscode-button-hoverBackground); }
+.toolbar, #annotation-form { padding: 12px; }
+.toolbar { display: grid; gap: 7px; }
+.scope-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--vscode-descriptionForeground);
+  font-size: .93em;
+}
+.filters { display: grid; gap: 5px; grid-template-columns: repeat(auto-fit, minmax(min(82px, 100%), 1fr)); }
+.summary { padding: 0 12px 7px; color: var(--vscode-descriptionForeground); line-height: 1.45; font-size: .92em; }
+.entries { list-style: none; padding: 0; margin: 0; }
+.entries li { border-top: 1px solid var(--vscode-sideBarSectionHeader-border, var(--vscode-widget-border, transparent)); padding: 5px 10px 8px; }
+.entries li:hover, .entries li:focus-within { background: var(--vscode-list-hoverBackground); }
+.jump {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 6px;
+  padding: 4px 1px;
+  text-align: left;
+  border-color: transparent;
+  background: transparent;
+  color: inherit;
+}
+.jump:hover { background: transparent; }
+.path { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.line { color: var(--vscode-descriptionForeground); flex: none; font-size: .85em; }
+.dot { width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--swatch); }
+.dot, .swatch { --swatch: var(--swatch-light); }
+.vscode-dark .dot, .vscode-dark .swatch, .vscode-high-contrast:not(.vscode-high-contrast-light) .dot,
+.vscode-high-contrast:not(.vscode-high-contrast-light) .swatch { --swatch: var(--swatch-dark); }
+.note-excerpt, .code-excerpt {
+  margin: 2px 0 3px 16px;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.code-excerpt, blockquote { font-family: var(--vscode-editor-font-family, monospace); color: var(--vscode-descriptionForeground); }
+.entry-detail { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; margin-left: 14px; }
+.labels { display: flex; flex-wrap: wrap; gap: 3px; flex: 1 1 44px; min-width: 0; }
+.label {
+  font-size: .82em;
+  border-radius: 3px;
+  padding: 1px 4px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--vscode-badge-background);
+  color: var(--vscode-badge-foreground);
+}
+.text-button { background: transparent; color: var(--vscode-textLink-foreground); border-color: transparent; padding: 2px 4px; }
+.text-button:hover { background: var(--vscode-toolbar-hoverBackground); color: var(--vscode-textLink-activeForeground); }
+#annotation-form { display: grid; gap: 6px; }
+.form-heading h2 { margin: 0; font-size: 1.2em; font-weight: 600; }
+.form-heading p { margin: 4px 0 0; color: var(--vscode-descriptionForeground); overflow-wrap: anywhere; }
+blockquote {
+  margin: 3px 0;
+  padding: 6px 8px;
+  border-left: 2px solid var(--vscode-textBlockQuote-border);
+  background: var(--vscode-textBlockQuote-background);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 8em;
+  overflow: auto;
+}
+fieldset { margin: 0; padding: 2px 0; border: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: 4px; }
+.swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+.swatch { display: grid; place-items: center; cursor: pointer; width: 24px; height: 24px; border-radius: 4px; position: relative; }
+.swatch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.swatch span { width: 14px; height: 14px; border-radius: 50%; background: var(--swatch); }
+.swatch:has(input:checked) { outline: 1px solid var(--vscode-foreground); }
+.swatch:has(input:focus-visible) { outline: 1px solid var(--vscode-focusBorder); }
+.form-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.error { margin: 0; color: var(--vscode-errorForeground); overflow-wrap: anywhere; }

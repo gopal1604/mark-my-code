@@ -1,0 +1,113 @@
+{
+  "name": "mark-my-code",
+  "displayName": "Mark My Code",
+  "icon": "media/icon.png",
+  "description": "Personal code highlights and notes, stored locally by repository and branch.",
+  "version": "0.1.9",
+  "publisher": "stackscout",
+  "license": "UNLICENSED",
+  "private": true,
+  "engines": { "vscode": "^1.110.0", "node": ">=22.18.0" },
+  "categories": ["Other"],
+  "main": "./dist/src/extension.js",
+  "extensionKind": ["ui"],
+  "activationEvents": ["onStartupFinished"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": true },
+    "virtualWorkspaces": { "supported": false }
+  },
+  "scripts": {
+    "compile": "tsc -p tsconfig.json && tsc -p tsconfig.webview.json",
+    "test": "npm run compile && node --test dist/test/*.test.js",
+    "vscode:prepublish": "npm run compile",
+    "package": "vsce package --no-dependencies --allow-missing-repository --skip-license"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.0",
+    "@types/vscode": "1.110.0",
+    "@vscode/vsce": "4.1.1",
+    "typescript": "5.9.3"
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [{ "id": "codeMargins", "title": "Mark My Code", "icon": "media/margins.svg" }],
+      "panel": [{ "id": "codeMarginsPreview", "title": "Note Preview", "icon": "media/margins.svg" }]
+    },
+    "views": {
+      "codeMargins": [{ "id": "codeMargins.annotations", "name": "Annotations", "type": "webview" }],
+      "codeMarginsPreview": [{ "id": "codeMargins.notePreview", "name": "Note Preview", "type": "webview" }]
+    },
+    "commands": [
+      { "command": "codeMargins.highlight", "title": "Highlight", "category": "Mark My Code" },
+      { "command": "codeMargins.highlightWithColor", "title": "Highlight With Color…", "category": "Mark My Code" },
+      { "command": "codeMargins.addNote", "title": "Add Note…", "category": "Mark My Code" },
+      { "command": "codeMargins.showNotePreview", "title": "Show Note Preview", "category": "Mark My Code", "icon": "$(comment-discussion)" },
+      { "command": "codeMargins.openNotePreview", "title": "Open Note Preview", "category": "Mark My Code" },
+      { "command": "codeMargins.openInlineNote", "title": "Open Inline Note", "category": "Mark My Code" },
+      { "command": "codeMargins.editAtCursor", "title": "Edit Annotation…", "category": "Mark My Code" },
+      { "command": "codeMargins.deleteAtCursor", "title": "Delete Annotation at Cursor…", "category": "Mark My Code" },
+      { "command": "codeMargins.toggle", "title": "Toggle Annotation Visibility", "category": "Mark My Code" },
+      { "command": "codeMargins.hide", "title": "Hide Editor Annotations", "category": "Mark My Code", "icon": "$(eye-closed)" },
+      { "command": "codeMargins.show", "title": "Show Editor Annotations", "category": "Mark My Code", "icon": "$(eye)" }
+    ],
+    "submenus": [{ "id": "codeMargins.editorActions", "label": "Mark My Code" }],
+    "menus": {
+      "editor/title": [
+        { "command": "codeMargins.showNotePreview", "when": "resourceScheme == file && !isInDiffEditor && !codeMargins.hidden", "group": "navigation@90" }
+      ],
+      "editor/context": [{ "submenu": "codeMargins.editorActions", "when": "resourceScheme == file && editorTextFocus && !isInDiffEditor && (editorHasSelection || codeMargins.canEditSelection)", "group": "navigation@90" }],
+      "editor/lineNumber/context": [
+        { "command": "codeMargins.openNotePreview", "when": "resourceScheme == file && !isInDiffEditor && !codeMargins.hidden", "group": "navigation@90" }
+      ],
+      "codeMargins.editorActions": [
+        { "command": "codeMargins.highlight", "when": "editorHasSelection", "group": "1_create@1" },
+        { "command": "codeMargins.addNote", "when": "editorHasSelection", "group": "1_create@2" },
+        { "command": "codeMargins.editAtCursor", "when": "codeMargins.canEditSelection", "group": "2_manage@1" }
+      ],
+      "view/title": [
+        { "command": "codeMargins.hide", "when": "view == codeMargins.annotations && !codeMargins.hidden", "group": "navigation" },
+        { "command": "codeMargins.show", "when": "view == codeMargins.annotations && codeMargins.hidden", "group": "navigation" }
+      ],
+      "commandPalette": [
+        { "command": "codeMargins.showNotePreview", "when": "false" },
+        { "command": "codeMargins.hide", "when": "false" },
+        { "command": "codeMargins.show", "when": "false" }
+      ]
+    },
+    "keybindings": [
+      { "command": "codeMargins.highlight", "key": "alt+shift+l", "when": "editorTextFocus && editorHasSelection && resourceScheme == file && !isInDiffEditor" },
+      { "command": "codeMargins.addNote", "key": "alt+shift+n", "when": "editorTextFocus && editorHasSelection && resourceScheme == file && !isInDiffEditor" },
+      { "command": "codeMargins.showNotePreview", "key": "alt+shift+p", "when": "editorTextFocus && resourceScheme == file && !isInDiffEditor && !codeMargins.hidden" },
+      { "command": "codeMargins.toggle", "key": "alt+shift+v", "when": "editorTextFocus && resourceScheme == file && !isInDiffEditor" }
+    ],
+    "configuration": {
+      "title": "Mark My Code",
+      "properties": {
+        "codeMargins.defaultColor": { "type": "string", "enum": ["amber", "mint", "blue", "rose"], "default": "amber", "description": "Color used for quick highlights and new notes.", "scope": "application" },
+        "codeMargins.highlightStyle": { "type": "string", "enum": ["line", "selection"], "default": "line", "enumDescriptions": ["Show a color band across each annotated line.", "Highlight only the exact annotated selection."], "description": "Choose how highlights appear in the editor.", "scope": "application" },
+        "codeMargins.highlightOpacity": { "type": "number", "default": 0.24, "minimum": 0.05, "maximum": 0.5, "description": "Opacity of the highlight background.", "scope": "application" },
+        "codeMargins.inlinePreviews": { "type": "boolean", "default": false, "description": "Show a short note preview at the end of the annotated line.", "scope": "application" },
+        "codeMargins.gutterIndicators": { "type": "boolean", "default": true, "description": "Show an indicator beside annotated lines when the editor glyph margin is visible.", "scope": "application" },
+        "codeMargins.colors": {
+          "type": "object", "scope": "application", "additionalProperties": false,
+          "description": "Customize swatch colors for light and dark themes using #RRGGBB values.",
+          "default": {
+            "amber": { "light": "#C78A00", "dark": "#FFCB55" },
+            "mint": { "light": "#008B65", "dark": "#59DBA6" },
+            "blue": { "light": "#1571C6", "dark": "#70BBFF" },
+            "rose": { "light": "#BE427D", "dark": "#F386B6" }
+          },
+          "patternProperties": {
+            "^(amber|mint|blue|rose)$": {
+              "type": "object", "additionalProperties": false,
+              "properties": {
+                "light": { "type": "string", "pattern": "^#[a-fA-F0-9]{6}$" },
+                "dark": { "type": "string", "pattern": "^#[a-fA-F0-9]{6}$" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

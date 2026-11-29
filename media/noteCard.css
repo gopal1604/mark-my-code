@@ -1,0 +1,71 @@
+:root {
+  color-scheme: light dark;
+  font-family: var(--vscode-font-family, system-ui);
+  font-size: var(--vscode-font-size, 13px);
+  color: var(--vscode-foreground);
+  background: var(--vscode-panel-background);
+}
+
+body {
+  --note-accent: var(--note-light);
+  margin: 0;
+}
+
+body.vscode-dark,
+body.vscode-high-contrast:not(.vscode-high-contrast-light) { --note-accent: var(--note-dark); }
+
+main { padding: 10px 14px 14px; }
+
+.note-card {
+  padding: 14px 17px;
+  border: 1px solid color-mix(in srgb, var(--note-accent) 50%, var(--vscode-panel-background));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--note-accent) 8%, var(--vscode-panel-background));
+}
+
+header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0 0 9px;
+}
+
+h1 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  color: color-mix(in srgb, var(--note-accent) 72%, var(--vscode-foreground));
+  font-size: 1.08em;
+  font-weight: 650;
+}
+
+.bubble {
+  position: relative;
+  width: 11px;
+  height: 9px;
+  border: 1.5px solid currentColor;
+  border-radius: 3px;
+  flex: none;
+}
+
+.bubble::after {
+  content: '';
+  position: absolute;
+  inset: auto 2px -3px auto;
+  width: 4px;
+  height: 4px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: skewY(-35deg);
+  background: color-mix(in srgb, var(--note-accent) 8%, var(--vscode-panel-background));
+}
+
+.path, .labels, .empty { color: var(--vscode-descriptionForeground); }
+.path { margin: 0; overflow-wrap: anywhere; }
+.note-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+.labels { margin: 7px 0 0; overflow-wrap: anywhere; line-height: 1.45; }
+.empty { margin: 5px 0; }
+body.vscode-high-contrast .note-card { border-color: var(--vscode-contrastBorder, var(--note-accent)); }

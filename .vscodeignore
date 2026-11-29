@@ -1,0 +1,14 @@
+.vscode/**
+src/**
+webview/**
+test/**
+dist/test/**
+dist/client/src/**
+dist/**/*.js.map
+node_modules/**
+*.vsix
+package-lock.json
+tsconfig*.json
+.gitignore
+DEVELOPMENT.md
+docs/**
