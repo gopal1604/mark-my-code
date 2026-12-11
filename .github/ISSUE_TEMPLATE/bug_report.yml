@@ -1,0 +1,41 @@
+name: Bug report
+description: Something in Mark My Code does not work as expected.
+labels: [bug]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Select code in a file
+        2. Press Alt+Shift+N
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: extension-version
+    attributes:
+      label: Mark My Code version
+      description: Shown in the Extensions view.
+    validations:
+      required: true
+  - type: input
+    id: vscode-version
+    attributes:
+      label: VS Code version and operating system
+      description: From Help → About, for example "1.110.0 on macOS 15".
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: Any messages in View → Output → Mark My Code. Remove anything private first.
+      render: text

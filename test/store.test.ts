@@ -3,20 +3,24 @@ import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { captureAnchor, SourceText } from '../src/anchor';
-import type { NewAnnotation, Scope } from '../src/model';
-import { AnnotationStore } from '../src/store';
+import { captureAnchor, SourceText } from '../src/core/anchor';
+import type { NewAnnotation, Scope } from '../src/core/model';
+import { AnnotationStore } from '../src/core/store';
 
 function annotation(scope: Scope): NewAnnotation {
   return {
-    scope, file: 'src/example.ts',
+    scope,
+    file: 'src/example.ts',
     anchor: captureAnchor(new SourceText('let quality = 10;'), { line: 0, column: 4 }, { line: 0, column: 11 }),
-    note: 'Check this later\nKeep the second line.', color: 'mint', category: 'Revisit', tags: ['learning', 'example'],
+    note: 'Check this later\nKeep the second line.',
+    color: 'mint',
+    category: 'Revisit',
+    tags: ['learning', 'example'],
   };
 }
 
 test('notes survive reopening and are isolated by checkout and full Git ref', async () => {
-  const fixture = await mkdtemp(join(tmpdir(), 'code-margins-store-'));
+  const fixture = await mkdtemp(join(tmpdir(), 'mark-my-code-store-'));
   const path = join(fixture, 'storage', 'annotations.sqlite');
   const root = join(fixture, 'source');
   const main: Scope = { kind: 'git', root, ref: 'refs/heads/main' };
@@ -32,7 +36,10 @@ test('notes survive reopening and are isolated by checkout and full Git ref', as
     try {
       assert.deepEqual(reopened.list(main), [note]);
       assert.deepEqual(reopened.get(note.id), note);
-      assert.deepEqual(reopened.list(branch).map(({ note }) => note), ['Branch-only note']);
+      assert.deepEqual(
+        reopened.list(branch).map(({ note }) => note),
+        ['Branch-only note'],
+      );
       assert.deepEqual(reopened.list({ ...main, root: '/another/checkout' }), []);
       assert.deepEqual(reopened.list({ ...main, ref: 'commit:012345' }), []);
       assert.deepEqual(reopened.repositoryRoots(), [root]);
@@ -46,7 +53,7 @@ test('notes survive reopening and are isolated by checkout and full Git ref', as
 });
 
 test('concurrent windows keep separate inserts and reject stale edits and deletes', async () => {
-  const fixture = await mkdtemp(join(tmpdir(), 'code-margins-store-'));
+  const fixture = await mkdtemp(join(tmpdir(), 'mark-my-code-store-'));
   const path = join(fixture, 'annotations.sqlite');
   const first = new AnnotationStore(path);
   const second = new AnnotationStore(path);

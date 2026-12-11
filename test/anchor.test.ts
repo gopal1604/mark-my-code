@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { captureAnchor, resolveAnchor, SourceText } from '../src/anchor';
+import { captureAnchor, resolveAnchor, SourceText } from '../src/core/anchor';
 
 function capture(text: string, selected: string, start = 0) {
   const source = new SourceText(text);
@@ -17,10 +17,11 @@ function attached(anchor: ReturnType<typeof capture>, text: string) {
 }
 
 test('unchanged files preserve the selected occurrence, CRLF positions, and UTF-16 columns', () => {
-  const text = '// 🌱 start\r\nconst apple = \'🍎\';\r\nconst other = \'🍎\';\r\n';
+  const text = "// 🌱 start\r\nconst apple = '🍎';\r\nconst other = '🍎';\r\n";
   const anchor = capture(text, "'🍎'", 30);
   assert.deepEqual(attached(anchor, text.replace(/\r\n/g, '\n')).range, {
-    start: { line: 2, column: 14 }, end: { line: 2, column: 18 },
+    start: { line: 2, column: 14 },
+    end: { line: 2, column: 18 },
   });
 });
 
@@ -32,7 +33,8 @@ test('surrounding context finds the right duplicate after lines are inserted', (
 });
 
 test('a unique complete selection can move together with its code', () => {
-  const text = 'function first() { return 10; }\nexport function target() { return 20; }\nfunction last() { return 30; }';
+  const text =
+    'function first() { return 10; }\nexport function target() { return 20; }\nfunction last() { return 30; }';
   const selected = 'export function target() { return 20; }';
   const moved = selected + '\n' + text.replace(selected + '\n', '');
   const result = attached(capture(text, selected), moved);
@@ -41,7 +43,8 @@ test('a unique complete selection can move together with its code', () => {
 });
 
 test('stable surrounding text recovers an edited selection with a new length', () => {
-  const text = 'function computeInvoiceSubtotal() {\n  return calculateTotal(order);\n}\nexport const currency = "USD";';
+  const text =
+    'function computeInvoiceSubtotal() {\n  return calculateTotal(order);\n}\nexport const currency = "USD";';
   const revised = 'calculateTotal(order, { includeTax: false })';
   const original = 'calculateTotal(order)';
   assert.equal(attached(capture(text, original), text.replace(original, revised)).selected, revised);
@@ -57,7 +60,9 @@ test('changed indentation can recover a moved multiline selection', () => {
 test('a removed selection stays detached', () => {
   const text = 'const startOfAnnotatedBlock = 1;\n  logImportantResult();\nconst endOfAnnotatedBlock = 2;';
   const selected = '  logImportantResult();\n';
-  assert.deepEqual(resolveAnchor(capture(text, selected), new SourceText(text.replace(selected, ''))), { reason: 'changed' });
+  assert.deepEqual(resolveAnchor(capture(text, selected), new SourceText(text.replace(selected, ''))), {
+    reason: 'changed',
+  });
 });
 
 test('a surviving copy does not steal an annotation after its original occurrence is deleted', () => {

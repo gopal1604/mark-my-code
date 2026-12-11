@@ -1,18 +1,21 @@
 import { randomBytes } from 'node:crypto';
-import { basename } from 'node:path';
 import * as vscode from 'vscode';
-import { swatches, type LocatedAnnotation } from './decorations';
+import { swatches } from '../config';
+import { previewViewId } from '../contributions';
+import { annotationLabels } from '../core/model';
+import { displayPath } from '../core/scopes';
+import { noteTitle, type LocatedAnnotation } from './decorations';
 
-export const noteCardViewId = 'codeMargins.notePreview';
-
-function escapeText(value: string): string {
-  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function escapeHtml(value: string): string {
+  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+/** The Note Preview panel. Shows one note as static HTML, with scripts disabled. */
 export class NoteCard implements vscode.WebviewViewProvider {
   private view?: vscode.WebviewView;
   private note?: LocatedAnnotation;
   private nonce = '';
+  /** The HTML last assigned. Assigning identical HTML would still reload the webview. */
   private html = '';
 
   constructor(private readonly media: vscode.Uri) {}
@@ -36,7 +39,7 @@ export class NoteCard implements vscode.WebviewViewProvider {
   async show(note?: LocatedAnnotation): Promise<void> {
     this.render(note);
     if (this.view) this.view.show(true);
-    else await vscode.commands.executeCommand(`${noteCardViewId}.focus`);
+    else await vscode.commands.executeCommand(`${previewViewId}.focus`);
   }
 
   render(note?: LocatedAnnotation): void {
@@ -44,7 +47,7 @@ export class NoteCard implements vscode.WebviewViewProvider {
     if (!this.view) return;
     const { webview } = this.view;
     const css = webview.asWebviewUri(vscode.Uri.joinPath(this.media, 'noteCard.css'));
-    const styles = note ? this.accentStyles(note) : '';
+    const style = note ? this.accentStyle(note) : '';
     const content = note ? this.card(note) : '<p class="empty">Click an annotated line to read its note here.</p>';
     const html = `<!doctype html>
 <html lang="en">
@@ -53,7 +56,7 @@ export class NoteCard implements vscode.WebviewViewProvider {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource} 'nonce-${this.nonce}';">
   <link rel="stylesheet" href="${css}">
-  ${styles}
+  ${style}
   <title>Note Preview</title>
 </head>
 <body><main aria-label="Annotation preview">${content}</main></body>
@@ -63,22 +66,21 @@ export class NoteCard implements vscode.WebviewViewProvider {
     webview.html = html;
   }
 
-  private accentStyles({ annotation }: LocatedAnnotation): string {
-    const colors = swatches();
-    const accent = colors.find(({ name }) => name === annotation.color) ?? colors[0];
+  private accentStyle({ annotation }: LocatedAnnotation): string {
+    const all = swatches();
+    const accent = all.find(({ name }) => name === annotation.color) ?? all[0];
     return `<style nonce="${this.nonce}">:root{--note-light:${accent.light};--note-dark:${accent.dark};}</style>`;
   }
 
   private card({ annotation, range }: LocatedAnnotation): string {
-    const path = annotation.file || basename(annotation.scope.root);
-    const labels = [annotation.category, ...annotation.tags.map((tag) => `#${tag}`)].filter(Boolean);
+    const labels = annotationLabels(annotation);
     return `<article class="note-card" aria-labelledby="note-title">
   <header>
-    <h1 id="note-title"><span class="bubble" aria-hidden="true"></span>My annotation · Line ${range.start.line + 1}</h1>
-    <p class="path">${escapeText(path)}</p>
+    <h1 id="note-title"><span class="bubble" aria-hidden="true"></span>${escapeHtml(noteTitle(range))}</h1>
+    <p class="path">${escapeHtml(displayPath(annotation))}</p>
   </header>
-  <div class="note-text">${escapeText(annotation.note)}</div>
-  ${labels.length ? `<p class="labels">${labels.map(escapeText).join(' · ')}</p>` : ''}
+  <div class="note-text">${escapeHtml(annotation.note)}</div>
+  ${labels.length ? `<p class="labels">${labels.map(escapeHtml).join(' · ')}</p>` : ''}
 </article>`;
   }
 }
